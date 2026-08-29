@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Pr%C3%A9vision%20Ops%22%2C%22short_name%22%3A%22Pr%C3%A9vision%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f1f5f9%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%2Fsvg%2522%2520viewBox%253D%25220%25200%2520192%2520192%2522%253E%253Crect%2520width%253D%2522192%2522%2520height%253D%2522192%2522%2520rx%253D%252232%2522%2520fill%253D%2522%25230f172a%2522%252F%253E%253Ctext%2520x%253D%252296%2522%2520y%253D%2522120%2522%2520font-size%253D%252280%2522%2520text-anchor%253D%2522middle%2522%2520fill%253D%2522white%2522%253E%25F0%259F%2593%258A%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20192%20192%22%3E%3Crect%20width%3D%22192%22%20height%3D%22192%22%20rx%3D%2232%22%20fill%3D%22%230f172a%22%2F%3E%3Ctext%20x%3D%2296%22%20y%3D%22120%22%20font-size%3D%2280%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%3E%F0%9F%93%8A%3C%2Ftext%3E%3C%2Fsvg%3E" />
+  <title>Prévision Ops</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --slate-900: #0f172a; --slate-100: #f1f5f9; --slate-600: #475569;
+      --slate-500: #64748b; --slate-400: #94a3b8; --slate-700: #334155;
+      --white: #ffffff; --border: #e2e8f0; --red: #ef4444; --amber: #f59e0b;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--slate-100); color: var(--slate-900); -webkit-tap-highlight-color: transparent; padding-bottom: env(safe-area-inset-bottom); }
+    .header { background: var(--slate-900); color: var(--white); padding: 20px 16px 12px; }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .header p { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .container { max-width: 480px; margin: 0 auto; }
+    .tabs-bar { position: sticky; top: 0; z-index: 10; background: var(--slate-100); padding: 8px 8px 0; display: flex; gap: 4px; }
+    .tab-btn { flex: 1; padding: 10px 4px; border: none; background: var(--white); border-radius: 8px 8px 0 0; font-size: 13px; font-weight: 500; color: var(--slate-600); cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: var(--slate-900); border-bottom-color: var(--slate-900); }
+    .tab-content { display: none; padding: 12px; }
+    .tab-content.active { display: block; }
+    .card { background: var(--white); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; overflow: hidden; }
+    .card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .card-title { font-size: 15px; font-weight: 600; }
+    .card-body { padding: 16px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; color: var(--slate-700); }
+    .form-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: var(--white); color: var(--slate-900); }
+    .form-group input:focus { outline: none; border-color: var(--slate-900); }
+    .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; }
+    .btn-primary { background: var(--slate-900); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--slate-900); border: 1px solid var(--border); }
+    .btn-danger { background: var(--white); color: var(--red); border: 1px solid var(--border); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--slate-100); border: 1px solid var(--border); }
+    .op-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+    .op-item .op-info { flex: 1; min-width: 0; }
+    .op-item .op-amount { font-weight: 600; font-size: 14px; }
+    .op-item .op-date { font-size: 12px; color: var(--slate-400); margin-left: 8px; }
+    .op-item .op-libelle { font-size: 14px; color: var(--slate-700); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .op-delete { background: none; border: none; color: var(--red); font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .op-delete:hover { background: #fef2f2; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--slate-900); color: var(--white); padding: 8px 16px; border-radius: 999px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 100; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .separator { height: 1px; background: var(--border); margin: 12px 0; }
+    .hint { text-align: center; font-size: 12px; color: var(--amber); margin-top: 8px; }
+    .muted { font-size: 13px; color: var(--slate-500); }
+    .empty { text-align: center; padding: 40px 16px; font-size: 14px; color: var(--slate-500); }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; justify-content: center; align-items: center; z-index: 50; padding: 24px; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--white); border-radius: 16px; padding: 24px; max-width: 400px; width: 100%; }
+    .modal h3 { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+    .modal p { font-size: 14px; color: var(--slate-600); margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 12px; }
+    .modal-actions .btn { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📊 Prévision Ops</h1>
+      <p>Saisie d'opérations prévisionnelles</p>
+    </div>
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="saisie">➕ Saisie</button>
+      <button class="tab-btn" data-tab="liste">📋 <span id="tab-count"></span></button>
+      <button class="tab-btn" data-tab="config">⚙️</button>
+    </div>
+    <div class="tab-content active" id="tab-saisie">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Nouvelle opération</span></div>
+        <div class="card-body">
+          <form id="form-add">
+            <div class="form-group">
+              <label for="montant">Montant (€)</label>
+              <input type="text" inputmode="decimal" id="montant" placeholder="0,00" />
+            </div>
+            <div class="form-group">
+              <label for="date">Date</label>
+              <input type="date" id="date" />
+            </div>
+            <div class="form-group">
+              <label for="libelle">Libellé</label>
+              <input type="text" id="libelle" placeholder="Ex: Loyer septembre" />
+            </div>
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+          </form>
+        </div>
+      </div>
+      <div class="card" id="saisie-summary" style="display:none">
+        <div class="card-body summary-row">
+          <span class="muted" id="saisie-count"></span>
+          <span class="badge" id="saisie-total"></span>
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-liste">
+      <div id="liste-content"></div>
+    </div>
+    <div class="tab-content" id="tab-config">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Paramètres</span></div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="email">Adresse mail d'envoi</label>
+            <input type="email" id="email" placeholder="compta@exemple.fr" />
+          </div>
+          <p class="muted">L'envoi ouvre l'application mail du téléphone avec le destinataire et le contenu pré-remplis.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="muted">💾 Données stockées localement sur l'appareil.</p>
+          <p class="muted" id="config-stats"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="modal-overlay" id="modal-send">
+    <div class="modal">
+      <h3>Envoyer par mail ?</h3>
+      <p id="modal-send-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('modal-send')">Annuler</button>
+        <button class="btn btn-primary" onclick="doSend()">Ouvrir le mail</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="modal-purge">
+    <div class="modal">
+      <h3>Purger toutes les opérations ?</h3>
+      <p id="modal-purge-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('modal-purge')">Annuler</button>
+        <button class="btn btn-danger" onclick="doPurge()">Purger</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    var STORAGE_KEY = "prevision-ops:operations";
+    var EMAIL_KEY = "prevision-ops:email";
+    var ops = [];
+    var email = "";
+
+    function uuid() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    }
+
+    function formatDateFR(iso) {
+      if (!iso) return "";
+      var p = iso.split("-");
+      return p[2] + "/" + p[1] + "/" + p[0];
+    }
+
+    function formatMontant(n) {
+      return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function loadOps() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveOps() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ops));
+    }
+
+    function loadEmail() {
+      return localStorage.getItem(EMAIL_KEY) || "";
+    }
+
+    function saveEmail(val) {
+      localStorage.setItem(EMAIL_KEY, val);
+    }
+
+    var toastTimer;
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2200);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(function(btn) { btn.classList.remove("active"); });
+      document.querySelectorAll(".tab-content").forEach(function(c) { c.classList.remove("active"); });
+      document.querySelector('[data-tab="' + tabName + '"]').classList.add("active");
+      document.getElementById("tab-" + tabName).classList.add("active");
+      render();
+    }
+
+    function handleAdd(e) {
+      e.preventDefault();
+      var m = parseFloat(document.getElementById("montant").value.replace(",", "."));
+      if (isNaN(m) || m === 0) { showToast("⚠️ Montant invalide"); return; }
+      var libelle = document.getElementById("libelle").value.trim();
+      if (!libelle) { showToast("⚠️ Libellé requis"); return; }
+      var date = document.getElementById("date").value || todayISO();
+      ops.unshift({ id: uuid(), montant: m, date: date, libelle: libelle, createdAt: Date.now() });
+      saveOps();
+      document.getElementById("montant").value = "";
+      document.getElementById("libelle").value = "";
+      document.getElementById("date").value = todayISO();
+      showToast("✅ Opération ajoutée");
+      render();
+    }
+
+    function handleDelete(id) {
+      ops = ops.filter(function(o) { return o.id !== id; });
+      saveOps();
+      render();
+    }
+
+    function total() {
+      return ops.reduce(function(sum, o) { return sum + o.montant; }, 0);
+    }
+
+    function openModal(id) {
+      if (id === "modal-send") {
+        if (ops.length === 0) { showToast("⚠️ Aucune opération à envoyer"); return; }
+        if (!email.trim()) { showToast("⚠️ Renseigne l'adresse mail dans Paramètres"); return; }
+        document.getElementById("modal-send-text").textContent =
+          ops.length + " opération(s) seront envoyées à " + email + ". L'application mail va s'ouvrir. Pense à purger ensuite l'envoi effectué.";
+      }
+      if (id === "modal-purge") {
+        document.getElementById("modal-purge-text").textContent =
+          "Cette action supprime définitivement les " + ops.length + " opération(s) de l'appareil. À utiliser après envoi par mail.";
+      }
+      document.getElementById(id).classList.add("show");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+    function doSend() {
+      var lines = ops.map(function(o) {
+        return formatDateFR(o.date) + "\t" + formatMontant(o.montant) + "\t" + o.libelle;
+      });
+      var header = "Date\tMontant\tLibellé";
+      var footer = "\nTotal : " + formatMontant(total()) + " (" + ops.length + " opération(s))";
+      var body = encodeURIComponent(header + "\n" + lines.join("\n") + footer);
+      var subject = encodeURIComponent("Opérations prévisionnelles (" + ops.length + ") — " + formatDateFR(todayISO()));
+      var mailto = "mailto:" + encodeURIComponent(email.trim()) + "?subject=" + subject + "&body=" + body;
+      window.location.href = mailto;
+      closeModal("modal-send");
+      showToast("📧 Application mail ouverte — vérifie l'envoi puis purge");
+    }
+
+    function doPurge() {
+      ops = [];
+      saveOps();
+      closeModal("modal-purge");
+      showToast("🧹 Opérations purgées");
+      render();
+    }
+
+    function escapeHtml(str) {
+      var div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function render() {
+      var count = ops.length;
+      var tot = total();
+      document.getElementById("tab-count").textContent = count > 0 ? "(" + count + ")" : "";
+      var summary = document.getElementById("saisie-summary");
+      if (count > 0) {
+        summary.style.display = "block";
+        document.getElementById("saisie-count").textContent = count + " opération(s)";
+        document.getElementById("saisie-total").textContent = formatMontant(tot);
+      } else {
+        summary.style.display = "none";
+      }
+      var listeEl = document.getElementById("liste-content");
+      if (count === 0) {
+        listeEl.innerHTML = '<div class="card"><div class="card-body empty">Aucune opération saisie.</div></div>';
+      } else {
+        var itemsHtml = ops.map(function(o) {
+          return '<div class="op-item">' +
+            '<div class="op-info">' +
+              '<div><span class="op-amount">' + formatMontant(o.montant) + '</span><span class="op-date">' + formatDateFR(o.date) + '</span></div>' +
+              '<div class="op-libelle">' + escapeHtml(o.libelle) + '</div>' +
+            '</div>' +
+            '<button class="op-delete" onclick="handleDelete(\'' + o.id + '\')">✕</button>' +
+          '</div>';
+        }).join("");
+        var sendDisabled = !email;
+        var emailHint = !email ? '<p class="hint">Renseigne l\'adresse mail dans l\'onglet ⚙️</p>' : "";
+        listeEl.innerHTML =
+          '<div class="card">' +
+            '<div class="card-header summary-row"><span class="card-title">Opérations</span><span class="badge">' + formatMontant(tot) + '</span></div>' +
+            '<div class="card-body">' + itemsHtml + '</div>' +
+          '</div>' +
+          '<div class="separator"></div>' +
+          '<button class="btn btn-primary" style="margin-bottom:8px" onclick="openModal(\'modal-send\')" ' + (sendDisabled ? "disabled" : "") + '>📧 Envoyer par mail</button>' +
+          emailHint +
+          '<button class="btn btn-danger" onclick="openModal(\'modal-purge\')">🧹 Purger toutes les opérations</button>';
+      }
+      document.getElementById("config-stats").textContent = count + " opération(s) en mémoire — " + formatMontant(tot);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      ops = loadOps();
+      email = loadEmail();
+      document.getElementById("date").value = todayISO();
+      document.getElementById("email").value = email;
+      document.getElementById("form-add").addEventListener("submit", handleAdd);
+      document.getElementById("email").addEventListener("input", function(e) {
+        email = e.target.value;
+        saveEmail(email);
+      });
+      document.querySelectorAll(".tab-btn").forEach(function(btn) {
+        btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
+      });
+      render();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(function() {});
+    }
+  </script>
+</body>
+</html>
